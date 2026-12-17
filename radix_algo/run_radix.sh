@@ -1,20 +1,17 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Runs the step trace and the timed sort on each dataset.
+# Usage: radix_algo/run_radix.sh [dataset.csv ...]   (default: data/*.csv)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+make radix_sort radix_step
 
-DATASETS="dataset_1000.csv dataset_3000.csv dataset_11000.csv dataset_39000.csv dataset_130000.csv dataset_450000.csv dataset_1000000.csv dataset_5000000.csv dataset_17000000.csv dataset_60000000.csv dataset_100000000.csv dataset_150000000.csv"
+if [ $# -eq 0 ]; then
+    set -- data/*.csv
+fi
 
-for f in $DATASETS; do
+for f in "$@"; do
     echo "=============================="
     echo "Processing $f"
-
-    # Edit filename in radix_sort_step.cpp and recompile
-    sed -i '' "s/string filename = \".*\";/string filename = \"$f\";/" radix_sort_step.cpp
-    g++ -O2 -o radix_sort_step radix_sort_step.cpp
-    ./radix_sort_step
-
-    # Edit filename in radix_sort.cpp and recompile
-    sed -i '' "s/string filename = \".*\";/string filename = \"$f\";/" radix_sort.cpp
-    g++ -O2 -o radix_sort radix_sort.cpp
-    ./radix_sort
-
-    echo ""
+    ./radix_step "$f" 1 7
+    ./radix_sort "$f"
 done

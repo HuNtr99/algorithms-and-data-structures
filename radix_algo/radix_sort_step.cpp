@@ -1,19 +1,7 @@
 // *********************************************************
 // Program: radix_sort_step.cpp
-// Course: CCP6214 Algorithm Design and Analysis
-// Lecture Class: TC4L
-// Tutorial Class: T13L
-// Trimester: 2610
-// Member_1: ID | NAME | EMAIL | PHONE
-// Member_2: ID | NAME | EMAIL | PHONE
-// Member_3: ID | NAME | EMAIL | PHONE
-// Member_4: ID | NAME | EMAIL | PHONE
-// *********************************************************
-// Task Distribution
-// Member_1:
-// Member_2: radix_sort_step, radix_sort, radix sort report section
-// Member_3:
-// Member_4:
+// Prints the chosen rows after each radix sort pass.
+// University group project, CCP6214 Algorithm Design and Analysis.
 // *********************************************************
 
 #include <iostream>
@@ -39,7 +27,7 @@ void writeStep(ofstream& fout, const vector<Record>& arr,
 int main(int argc, char* argv[]) {
 
     // *dataset_n.csv
-    string filename = "dataset_1000.csv";
+    string filename = "data/dataset_1000.csv";
     // *start row
     int startRow = 1;
     // *end row

@@ -1,12 +1,15 @@
 # Executables and build outputs
 hash_search
-heap_sort
-heap_step
-dataset_gen
 radix_sort
 radix_step
 *.o
 *.dSYM/
+
+# Program output
+radix_sorted_*.csv
+*_radix_sorted_step_*.txt
+hash_table_search_dataset*.txt
+radix_sort_runtime_log.txt
 
 # Large dataset files & archives
 *.zip

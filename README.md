@@ -1,48 +1,56 @@
-# Algorithms and Data Structures — Benchmarks & Visualizations
+# Algorithms and Data Structures
 
-High-performance **C++** implementations, step-by-step visualizers, and empirical benchmarks for core sorting algorithms and data structures.
+C++ implementations and timing programs for radix sort and hash table search. University group project for Algorithm Design and Analysis at Multimedia University, with four members.
 
----
+The hash table search was written by a groupmate.
 
-## 📚 Included Implementations
+## Contents
 
-### 1. Radix Sort (`radix_algo/`)
-- Non-comparative sorting algorithm with time complexity $\\mathcal{O}(d \cdot (n + k))$.
-- Includes `radix_sort_step.cpp` to trace and visualize intermediate pass buckets and digit distributions.
+| Folder | Content |
+| :--- | :--- |
+| `radix_algo/` | LSD radix sort for 10-digit keys, and a version that prints the rows after each pass |
+| `hash_table/` | Hash table with separate chaining, and best, average and worst case search times |
+| `data/` | Two sample datasets with 1,000 and 3,000 records |
 
-### 2. Heap Sort (`heap_sort/`)
-- In-place comparative sorting utilizing a max-heap with guaranteed $\\mathcal{O}(n \log n)$ time complexity.
-- Includes step-by-step heapify visualization (`heap_sort_step.cpp`).
-- Includes a configurable synthetic dataset generator (`dataset_generator.cpp`) for benchmarking.
+## Complexity
 
-### 3. Hash Table & Search Analysis (`hash_table/`)
-- Custom hash table implementation supporting collision resolution and key search operations.
-- Empirical search time benchmarking across variable load factors.
+`n` is the number of records, `d` the number of digits (10) and `k` the number of buckets (10).
 
----
+| Algorithm | Best | Average | Worst | Extra space |
+| :--- | :--- | :--- | :--- | :--- |
+| LSD radix sort | O(d(n + k)) | O(d(n + k)) | O(d(n + k)) | O(n + k) |
+| Hash table search | O(1) | O(1) | O(n) | O(n) |
 
-## 🚀 Building & Running
+The hash table has about 1.3 buckets per record, rounded up to a prime number.
 
-### 1. Compile All Modules
+## Build and run
+
+You need `g++` with C++17, and `make`.
+
 ```bash
 make
+
+# Sort a dataset and show the running time
+./radix_sort data/dataset_1000.csv
+
+# Show rows 1 to 7 after each pass
+./radix_step data/dataset_1000.csv 1 7
+
+# Measure search times
+./hash_search data/dataset_1000.csv
+
+# Run the radix programs on every dataset in data/
+./radix_algo/run_radix.sh
 ```
 
-### 2. Run Benchmarks
-- **Heap Sort:**
-  ```bash
-  ./heap_sort data/dataset_1000.csv
-  ```
-- **Radix Sort:**
-  ```bash
-  ./radix_sort data/dataset_1000.csv
-  ```
-- **Hash Table Search:**
-  ```bash
-  ./hash_search data/dataset_1000.csv
-  ```
+Each program also writes its result to a file in the current folder. `make clean` removes these files.
 
-### 3. Generate Custom Datasets
+Your own dataset needs one `key,text` record per line. Radix sort needs keys of up to 10 digits.
+
+## Test
+
 ```bash
-./dataset_gen <num_records> output.csv
+make test
 ```
+
+This compares the radix sort output with the system `sort` command, and checks that the hash table finds every key.

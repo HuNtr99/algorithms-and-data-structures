@@ -1,19 +1,7 @@
 // *********************************************************
 // Program: radix_sort.cpp
-// Course: CCP6214 Algorithm Design and Analysis
-// Lecture Class: TC4L
-// Tutorial Class: T13L
-// Trimester: 2610
-// Member_1: ID | NAME | EMAIL | PHONE
-// Member_2: ID | NAME | EMAIL | PHONE
-// Member_3: ID | NAME | EMAIL | PHONE
-// Member_4: ID | NAME | EMAIL | PHONE
-// *********************************************************
-// Task Distribution
-// Member_1:
-// Member_2: radix_sort_step, radix_sort, radix sort report section
-// Member_3:
-// Member_4:
+// Sorts a "id,text" CSV dataset and reports the running time.
+// University group project, CCP6214 Algorithm Design and Analysis.
 // *********************************************************
 
 #include <iostream>
@@ -29,7 +17,7 @@ using namespace std::chrono;
 int main(int argc, char* argv[]) {
 
     // *dataset filenames in csv
-    string filename = "dataset_1000.csv";
+    string filename = "data/dataset_1000.csv";
 
     // Override with command line argument if provided
     if (argc == 2) {

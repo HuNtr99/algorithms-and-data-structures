@@ -1,15 +1,9 @@
 // *********************************************************
-// Program: dataset_generator.cpp
-// Course: CCP6214 Algorithm Design and Analysis
-// Lecture Class: TC3L
-// Tutorial Class: T11L
-// Trimester: 2610
-// Member_1: 243UC245K6 | KOK CHUEN HOU | KOK.CHUEN.HOU@student.mmu.edu.my | 011 1984 8099
-// Member_2: 242UC242WF | METHUM RANSIDU ARACHCHI PATHIRANA | ARACHCHI.PATHIRANA.METHUM@student.mmu.edu.my | +60 18 297 9375
-// Member_3: 242UC2441D | ABDULLAH MOHAMED AHMED ABDULLA | Abdullah.Mohamed.Ahmed@student.mmu.edu.my | 966 57 280 2255
-// Member_4: 243UC247PF | BASMALA MOHAMED ALI ELIMAM | BASMALA.MOHAMED.ALI@student.mmu.edu.my | 966 50 849 3218
+// Program: hash_table_search.cpp
+// Hash table with separate chaining. Measures best, average
+// and worst case search time on a "key,value" CSV dataset.
+// University group project, CCP6214 Algorithm Design and Analysis.
 // *********************************************************
-
 
 #include <iostream>
 #include <fstream>
@@ -141,7 +135,6 @@ public:
     // Gets the last key in the linked list (used for finding worst key)
     long long getLastKey()
     {
-        long long lastKey;
         if (firstNode == nullptr)
             return -1;
         Node *lastNode = firstNode;
@@ -196,7 +189,7 @@ public:
         long long shortestListSize = 999999999;
         long long bestBucket = -1;
 
-        for (int i = 0; i < table.size(); i++)
+        for (size_t i = 0; i < table.size(); i++)
         {
             long long currentSize = table[i].listSize();
             if (currentSize == 1)
@@ -219,7 +212,7 @@ public:
     {
         long long longestListSize = 0;
         long long bucketNum = -1;
-        for (int i = 0; i < table.size(); i++)
+        for (size_t i = 0; i < table.size(); i++)
 
         {
             long long currentListSize = table[i].listSize();
@@ -306,43 +299,53 @@ auto controlEnd = chrono::steady_clock::now();
 int main(int argc, char* argv[])
 {
     // num of buckets =  1.3 times the number of keys to be inserted then we take this number and find a prime number bigger than it
-    long long n = 150000000; // number of elements in dataset
-
-    // Override with command line argument if provided
-    if (argc == 2) {
-        n = stoll(argv[1]);
-    } else if (argc != 1) {
-        cerr << "Usage: hash_table_search <dataset_size>" << endl;
+    if (argc != 2) {
+        cerr << "Usage: hash_search <dataset.csv>" << endl;
         return 1;
     }
-    HashTable hashTable(BiggerPrime(n));
+    string filename = argv[1];
     string fileLine;
     double x = 0, y = 0, z = 0;
     chrono::duration<double> flushOverHead;
     long long keyToStore;
     string valueToStore;
     vector<long long> keyVector;
-    // cout << "Enter number of elements in dataset: ";
-    // cin >> n;
-
     // Open Dataset file
-    inputFile.open("dataset_" + to_string(n) + ".csv");
-    
-    // Open Output file
-    outputFile.open("hash_table_search_dataset" + to_string(n) + ".txt");
+    inputFile.open(filename);
+    if (!inputFile.is_open()) {
+        cerr << "Error: cannot open file " << filename << endl;
+        return 1;
+    }
 
+    // Read every record first, so the table can be sized to the dataset
+    vector<pair<long long, string>> records;
     while (getline(inputFile, fileLine))
     {
-        if (fileLine.empty()) continue;
         if (!fileLine.empty() && fileLine.back() == '\r') fileLine.pop_back();
+        if (fileLine.empty()) continue;
         size_t comma = fileLine.find(',');
         keyToStore   = stoll(fileLine.substr(0, comma));
         valueToStore = fileLine.substr(comma + 1);
-        hashTable.insert(keyToStore, valueToStore);
+        records.emplace_back(keyToStore, valueToStore);
         keyVector.push_back(keyToStore);
     }
 
-    
+    long long n = records.size(); // number of elements in dataset
+    if (n == 0) {
+        cerr << "Error: dataset is empty." << endl;
+        return 1;
+    }
+
+    HashTable hashTable(BiggerPrime(n));
+    for (const auto &record : records)
+        hashTable.insert(record.first, record.second);
+
+    // Open Output file
+    outputFile.open("hash_table_search_dataset" + to_string(n) + ".txt");
+
+    // Counting hits stops the compiler from removing the timed searches
+    long long hits = 0;
+
     // Best Case Timing
     chrono::duration<double> bestDuration;
     long long bestKey = hashTable.bestCaseTarget();
@@ -351,7 +354,7 @@ int main(int argc, char* argv[])
     for (int i = 0; i < n; i++)
     {
         flushKeyFromCache(bestKey, hashTable);
-        hashTable.findTarget(bestKey);
+        hits += hashTable.findTarget(bestKey);
     }
     auto bestTimeEnd = chrono::steady_clock::now();
 
@@ -369,7 +372,7 @@ int main(int argc, char* argv[])
 
     for (auto key : keyVector)
     {
-        hashTable.findTarget(key);
+        hits += hashTable.findTarget(key);
     }
     auto end = chrono::steady_clock::now();
 
@@ -386,12 +389,12 @@ int main(int argc, char* argv[])
     for (int i = 0; i < n; i++)
     {
         flushKeyFromCache(worstKey, hashTable);
-        hashTable.findTarget(worstKey);
+        hits += hashTable.findTarget(worstKey);
     }
     auto worstTimeEnd = chrono::steady_clock::now();
 
 
-    if((bestTimeEnd - bestTimeStart) > flushOverHead) {
+    if((worstTimeEnd - worstTimeStart) > flushOverHead) {
      worstDuration = worstTimeEnd - worstTimeStart - flushOverHead;
     }
     else {
@@ -399,6 +402,11 @@ int main(int argc, char* argv[])
     }
 
     z = worstDuration.count();
+
+    if (hits != 3 * n) {
+        cerr << "Error: some keys were not found." << endl;
+        return 1;
+    }
 
     // Total time for n searches in each case
     outputFile << "Best case time: " << fixed << setprecision(10) << x << " seconds" << endl;
