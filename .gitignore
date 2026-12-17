@@ -1,12 +1,19 @@
 # Executables and build outputs
-hash_search
-radix_sort
-radix_step
+# (the / keeps these rules from hiding folders with the same name)
+/hash_search
+/heap_sort
+/heap_step
+/dataset_gen
+/radix_sort
+/radix_step
 *.o
 *.dSYM/
 
 # Program output
 radix_sorted_*.csv
+heap_sort_dataset_*.csv
+heap_sort_runningtime_*.txt
+*_heap_sorted_step_*.txt
 *_radix_sorted_step_*.txt
 hash_table_search_dataset*.txt
 radix_sort_runtime_log.txt
